@@ -3,9 +3,9 @@ import unittest,sys,random
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
-from modules.mecanismo import ejecutar, leer_csv, semilla, sorteo, separar, validar
+from modules.mecanismo import ejecutar, leer_csv, semilla, sorteo, separar
 cfg = dict(presupuesto=6_274_425_749, fraccion_r1=0.50, umbral_ipo=0.41,
-           cierre="2026-12-07", parcial_r1=True, base="pendiente", cero_por_ronda=False, convocatoria="EFT5",
+           cierre="2026-12-07", convocatoria="EFT5",
            fecha_oferta="2026-12-21")
 def ejemplo(i,**campos):
     x=dict(id=f"P{i:03}",institucion=f"IES {i}",sede=str(i),programa=str(i),nombre="Programa de prueba",
@@ -26,7 +26,6 @@ class Pruebas(unittest.TestCase):
         self.assertEqual(calcular([ejemplo(1)],200)["cupos"],20)
         self.assertEqual(calcular([ejemplo(1)],1000)["saldo"],500)
         self.assertEqual(calcular([ejemplo(1)],0)["cupos"],0)
-        self.assertEqual(calcular([ejemplo(1)],parcial_r1=False)["cupos"],0)
 
     def test_pasa_al_siguiente(self):
         f=[ejemplo(1,costo=30,isoeft=.9),ejemplo(2)]
@@ -72,13 +71,6 @@ class Pruebas(unittest.TestCase):
         y=calcular([ejemplo(1,ruta=2),ejemplo(2,ruta=2,cuoc="2222")],300)
         self.assertTrue(y["cierre"].startswith("Saldo sin asignar."))
 
-    def test_rechazo(self):
-        f=[ejemplo(1,isoeft=.8),ejemplo(2)]
-        x=ejecutar(f,dict(cfg,presupuesto=320,fraccion_r1=1),[("IES 1",1)])
-        self.assertEqual(x["resultados"][0]["devueltos"],32)
-        self.assertEqual(x["resultados"][1]["adicionales"],32)
-        self.assertEqual(x["gasto"],320)
-
     def test_minimo_una_vez(self):
         for ruta in (1,2):
             for extra in (1,9,19):
@@ -105,12 +97,9 @@ class Pruebas(unittest.TestCase):
     def test_entrega(self):
         f=leer_csv(root/"data/oferta_VF.csv")
         self.assertEqual(len(f),20)
-        with self.assertRaises(ValueError):validar(f,dict(cfg,cero_por_ronda=1))
         r=ejecutar(f,cfg)
         self.assertEqual((r["cupos"],r["gasto"],r["saldo"]),(935,6258154384,16271365))
-        for opcion,esperado in [(False,[40,0,935]),(True,[42,0,937])]:
-            x=ejecutar(f,dict(cfg,cero_por_ronda=opcion))
-            self.assertEqual([v["asignados"] for v in x["resultados"] if v["institucion"]=="FEE"]+[x["cupos"]],esperado)
+        self.assertEqual([v["asignados"] for v in r["resultados"] if v["institucion"]=="FEE"],[40,0])
         invertido=[dict(v,transito={"P025":1,"P026":0}.get(v["id"])) for v in f]
         totales=lambda z:{v["id"]:v["asignados"] for v in z["resultados"]}
         self.assertEqual(totales(r),totales(ejecutar(invertido,cfg)))

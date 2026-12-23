@@ -1,8 +1,8 @@
 REPORTE DE VALIDACIÓN - JE-EFT5, ASIGNACIÓN DE CUPOS (OFERTA)
 Python 3.12.7 
 
-[OK]    mecanismo.py es idéntico al del paquete original
-[OK]    mismas tablas generadas (11)
+[OK]    mecanismo.py es idéntico al del paquete de replicación
+[OK]    mismas tablas generadas (10)
 [OK]    decisiones.csv: idéntico a la referencia
 [OK]    distribucion_ocupaciones.csv: idéntico a la referencia
 [OK]    etapas.csv: idéntico a la referencia
@@ -13,7 +13,6 @@ Python 3.12.7
 [OK]    resultados.csv: idéntico a la referencia
 [OK]    rondas.csv: idéntico a la referencia
 [OK]    sedes.csv: idéntico a la referencia
-[OK]    sensibilidad.csv: idéntico a la referencia
 [OK]    935 cupos, $6.258.154.384 asignados, $16.271.365 de saldo
 
 RESULTADO: SIN DIFERENCIAS

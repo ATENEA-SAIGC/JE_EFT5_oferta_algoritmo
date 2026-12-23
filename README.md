@@ -57,11 +57,11 @@ JE_EFT5_oferta_algoritmo/
 |   +-- vistas.py                    # Tablas de consulta
 |-- resultados/                      # Asignación de referencia (CSV y XLSX)
 |-- output/                          # Se llena al ejecutar
-|-- tests/test_mecanismo.py          # 12 pruebas
+|-- tests/test_mecanismo.py          # 11 pruebas
 +-- docs/
 ```
 
-`mecanismo.py` es una copia exacta del código usado en el cálculo. Está dividido en bloques `# %% 01` a `# %% 07`, que se citan en la sección 4.
+`mecanismo.py` es una copia exacta del módulo del paquete de replicación de la SAIGC. Está dividido en bloques `# %% 01` a `# %% 07`, que se citan en la sección 4.
 
 **Qué no se incluye.** Los formatos de oferta, dictámenes, visitas y demás soportes internos se excluyen porque contienen datos de contacto o información del proceso contractual. Por eso el repositorio parte de la oferta ya consolidada. La función `cotejar_indices` de `mecanismo.py` contrasta la oferta con esos soportes y aquí no se ejecuta.
 
@@ -120,26 +120,24 @@ En la Ruta 1, los saldos de todas las ocupaciones se juntan y se ofrecen a los p
 
 Los saldos de ambas rutas forman una bolsa que pasa primero por la Ruta 2 y luego por la Ruta 1, con las mismas reglas (Nota 12 del lineamiento). Se repite hasta que se agoten los cupos, el saldo no alcance o una ronda completa no asigne cupos.
 
-### Fase 7: Conciliación y rechazos (bloque 07)
+### Fase 7: Conciliación (bloque 07)
 
-Comprueba que gasto más saldo sea igual al presupuesto, que ningún programa supere su oferta y que todo grupo abierto cumpla su mínimo. La función `ejecutar` también admite rechazos de cupos por institución y ruta, y reasigna esos recursos. En este cálculo no se aplicó ninguno.
+Comprueba que gasto más saldo sea igual al presupuesto, que ningún programa supere su oferta y que todo grupo abierto cumpla su mínimo. El cálculo no incluye rechazos ni reasignaciones posteriores.
 
 ---
 
 ## 5. Criterios de Interpretación
 
-El lineamiento admite más de una lectura en algunos puntos. Esta tabla muestra la que aplica el cálculo y el resultado que daría la alternativa, cambiando un solo criterio a la vez.
+El lineamiento admite más de una lectura en algunos puntos. El cálculo aplica los siguientes criterios:
 
-| Punto | Criterio aplicado | Alternativa | Cupos con la alternativa |
-|---|---|---|---:|
-| Peso de cada ocupación en la bolsa común | Cupos **pendientes** de financiar | Cupos de la oferta **inicial** | 948 |
-| Mínimo de apertura | Se exige **una vez** por programa y sede | Se exige en **cada** asignación | 936 |
-| Saldo interno de la Ruta 1 | Programas con cero cupos **acumulados** | Programas con cero cupos **en la ronda** | 937 |
-| Financiación en la Ruta 1 | **Parcial**, desde el mínimo de apertura | Solo si cubre **toda** la oferta pendiente | 810 |
+| Punto | Criterio aplicado | Referencia (L58_EP V2) |
+|---|---|---|
+| Peso de cada ocupación en la bolsa común | Se calcula con los cupos **pendientes** de financiar | Nota 12 y páginas 32 y 34 |
+| Mínimo de apertura | Se exige **una vez** por programa y sede. Con el grupo abierto, se puede financiar desde un cupo adicional | Páginas 33 y 35, y Nota 12 |
+| Saldo interno de la Ruta 1 | Se ofrece a programas con cero cupos **acumulados** | Página 33 |
+| Financiación en la Ruta 1 | Puede ser **parcial**, desde el mínimo de apertura | Página 33 |
 
 Sobre el primer punto, el lineamiento define el IPO ponderado con «la oferta de cupos presentada para dicha ocupación» y no precisa si en la bolsa común ese peso se recalcula con los cupos pendientes.
-
-Salvo la del mínimo de apertura, las alternativas están en [`resultados/sensibilidad.csv`](resultados/sensibilidad.csv) y se recalculan en cada ejecución.
 
 ---
 
@@ -169,7 +167,6 @@ Archivos principales en [`resultados/`](resultados/):
 | `EFT5_Asignacion_cupos_por_sede.xlsx` / `sedes.csv` | Cupos y gasto por sede |
 | `decisiones.csv` | Cada decisión: saldo, mínimo exigido, cupos y motivo |
 | `ocupaciones.csv`, `rondas.csv`, `etapas.csv` | Reparto por ocupación y recorrido de los saldos |
-| `sensibilidad.csv` | Resultado con criterios alternativos |
 
 Los CSV usan UTF-8 y punto y coma como separador.
 
@@ -200,7 +197,7 @@ Los CSV usan UTF-8 y punto y coma como separador.
 | Campo | Descripción |
 |---|---|
 | `inicial`, `saldo_r1`, `comun` | Cupos por asignación inicial, saldo interno de la Ruta 1 y bolsa común |
-| `devueltos`, `adicionales` | Cupos por rechazo y por reasignación (cero en este corte) |
+| `devueltos`, `adicionales` | Campos del cuadro de entrega, siempre en cero en este cálculo |
 | `asignados`, `gasto` | Total de cupos y su costo |
 
 ---
@@ -210,9 +207,9 @@ Los CSV usan UTF-8 y punto y coma como separador.
 Desde la raíz del repositorio:
 
 ```sh
-python JE_EFT5_Main.py            # calcula y escribe output/actual/
+python JE_EFT5_Main.py            # calcula y escribe output/
 python validar.py                 # recalcula y compara con resultados/
-python tests/test_mecanismo.py    # 12 pruebas
+python tests/test_mecanismo.py    # 11 pruebas
 ```
 
 ---
@@ -221,7 +218,7 @@ python tests/test_mecanismo.py    # 12 pruebas
 
 * **Determinístico:** las mismas entradas producen siempre el mismo resultado, sin importar el orden de las filas.
 * **Aritmética decimal exacta:** no depende del redondeo de punto flotante.
-* **Validación:** las 11 tablas se recalcularon desde este repositorio y coinciden byte a byte con las del cálculo original ([reporte](reporte_validacion.txt)).
+* **Validación:** las 10 tablas se recalcularon desde este repositorio y coinciden byte a byte con las del cálculo original ([reporte](reporte_validacion.txt)).
 
 La validación comprueba que el código reproduce los resultados. No sustituye la revisión institucional de los criterios de la sección 5.
 

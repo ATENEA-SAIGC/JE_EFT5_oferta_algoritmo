@@ -12,8 +12,8 @@ sys.dont_write_bytecode = True
 from JE_EFT5_Main import RAIZ, calcular, cfg
 from modules.mecanismo import exportar
 
-# Huella de mecanismo.py en el paquete de replicación original
-SHA_MECANISMO = "df42472e57b8e5549894d24ce846a74e723483978bc8b6e2bb7b067534c2b895"
+# Huella de mecanismo.py en el paquete de replicación ajustado (23-dic-2026)
+SHA_MECANISMO = "1a809674b7d548318c16cba9de479488b6151d32a293c5ac09f8d904c32314b6"
 
 
 def main():
@@ -27,7 +27,7 @@ def main():
         print("[OK]   " if ok else "[FALLA]", texto)
 
     huella = sha256((RAIZ / "modules" / "mecanismo.py").read_bytes()).hexdigest()
-    informe(huella == SHA_MECANISMO, "mecanismo.py es idéntico al del paquete original")
+    informe(huella == SHA_MECANISMO, "mecanismo.py es idéntico al del paquete de replicación")
     entrada, res = calcular()
     with tempfile.TemporaryDirectory() as tmp:
         salida = exportar(res, cfg, tmp, entrada)

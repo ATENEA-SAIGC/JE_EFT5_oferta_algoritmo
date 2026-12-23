@@ -16,14 +16,7 @@ def leer_csv(archivo):
 
 def cotejar_indices(filas, carpeta):
     """Lee las tres tablas locales, sin alterar los archivos ni decidir la habilitación."""
-    from openpyxl import load_workbook
-
-    def datos(nombre):
-        libro = load_workbook(carpeta / nombre, read_only=True, data_only=True)
-        try:
-            yield from libro.worksheets[0].iter_rows(min_row=9, values_only=True)
-        finally:
-            libro.close()
+    from fuentes import leer_tabla
 
     def unico(pares):
         tabla = {}
@@ -33,10 +26,10 @@ def cotejar_indices(filas, carpeta):
             tabla[clave] = valor
         return tabla
 
-    ipo = unico((str(r[0]), r[2]) for r in datos("A1_IPO.xlsx") if str(r[0]).isdigit())
-    programas = unico(((str(r[0]), str(r[2])), (str(r[9]), r[16]))
-                      for r in datos("A2_Programas.xlsx") if r[0] is not None)
-    sedes = unico((str(r[0]), r[7]) for r in datos("A3_Sedes.xlsx") if r[0] is not None)
+    ipo = unico((str(r["cuoc"]), r["ipo"]) for r in leer_tabla(carpeta,"A1_IPO"))
+    programas = unico(((str(r["sede"]), str(r["programa"])), (str(r["cuoc"]), r["isoeft"]))
+                      for r in leer_tabla(carpeta,"A2_Programas"))
+    sedes = unico((str(r["sede"]), r["isoeft"]) for r in leer_tabla(carpeta,"A3_Sedes"))
     auditoria = []
     for r in filas:
         sede, cod, cuoc = str(r["sede"]), str(r["programa"]), str(r["cuoc"])
@@ -69,8 +62,6 @@ def validar(filas, cfg):
     numero(cfg["presupuesto"], "presupuesto", entero=True)
     numero(cfg["fraccion_r1"], "fraccion_r1", 0, 1)
     numero(cfg["umbral_ipo"], "umbral_ipo", 0, 1)
-    if cfg["base"] not in ("pendiente", "inicial") or any(type(cfg[k]) is not bool for k in ("parcial_r1","cero_por_ronda")):
-        raise ValueError("Revisar los parámetros de asignación")
     vistos, claves, indices, instituciones, visitas = set(), set(), {}, {}, {}
     resultado = []
     for entrada in filas:
@@ -152,14 +143,14 @@ def minimo_entrega(r, falta):
     return 1 if acumulados >= r["minimo"] else r["minimo"]
 
 
-def distribuir(filas, bolsa, pendientes, base):
+def distribuir(filas, bolsa, pendientes):
     """Calcula una cuota entera por ocupación y conserva el residuo en la ruta."""
     pesos, cantidades = defaultdict(D), defaultdict(int)
     for r in filas:
         falta = pendientes[r["id"]]
         if falta < minimo_entrega(r, falta):
             continue
-        capacidad = falta if base == "pendiente" else r["cupos"]
+        capacidad = falta
         pesos[r["cuoc"]] += r["ipo"] * capacidad
         cantidades[r["cuoc"]] += capacidad
     total = sum(pesos.values(), D(0))
@@ -235,7 +226,7 @@ def asignar(r, disponible, pendientes, cfg, etapa, registro):
     ident = r["id"]
     falta = pendientes[ident]
     # L58_EP V2, p. 33. Se interpreta que desde el mínimo cabe una parte de R1.
-    minimo = falta if r["ruta"] == 1 and not cfg["parcial_r1"] else minimo_entrega(r, falta)
+    minimo = minimo_entrega(r, falta)
     posibles = min(falta, disponible // r["costo"])
     asignados = posibles if posibles >= minimo else 0
     gasto = asignados * r["costo"]
@@ -251,8 +242,7 @@ def asignar(r, disponible, pendientes, cfg, etapa, registro):
 
 def pasar_ruta(ruta, grupo, bolsa, pendientes, cfg, etiqueta, traza):
     """Distribución por CUOC y recorrido por prioridad. Las ocupaciones no se prestan saldo."""
-    base = "pendiente" if etiqueta == "Inicial" else cfg["base"]
-    cuotas = distribuir(grupo, bolsa, pendientes, base)
+    cuotas = distribuir(grupo, bolsa, pendientes)
     saldos = {x["cuoc"]: x["cuota"] for x in cuotas}
     sin_cupos = []
     for r in grupo:
@@ -261,8 +251,8 @@ def pasar_ruta(ruta, grupo, bolsa, pendientes, cfg, etiqueta, traza):
         if antes < minimo_entrega(r, antes):
             continue
         saldos[c] = asignar(r, saldos[c], pendientes, cfg, etiqueta, traza["decisiones"])
-        # P. 33. Permite contrastar el cero de la ronda y el cero acumulado.
-        if antes == pendientes[ident] and (cfg["cero_por_ronda"] or antes == r["cupos"]):
+        # P. 33. El saldo interno solo corresponde a ofertas con cero cupos acumulados.
+        if antes == pendientes[ident] and antes == r["cupos"]:
             sin_cupos.append(r)
     for x in cuotas:
         traza["ocupaciones"].append(dict(etapa=etiqueta, ruta=ruta, bolsa=bolsa,
@@ -270,7 +260,7 @@ def pasar_ruta(ruta, grupo, bolsa, pendientes, cfg, etiqueta, traza):
     resto = bolsa - sum(x["cuota"] for x in cuotas) + sum(saldos.values())
     directo = bolsa - resto
 
-    # Solo R1 consolida sus saldos según la referencia de cero seleccionada.
+    # Solo R1 consolida sus saldos para los programas sin asignación.
     if ruta == 1:
         for r in sin_cupos:
             resto = asignar(r, resto, pendientes, cfg, etiqueta+" / saldo R1", traza["decisiones"])
@@ -280,7 +270,7 @@ def pasar_ruta(ruta, grupo, bolsa, pendientes, cfg, etiqueta, traza):
 
 
 # %% 06
-def redistribuir(rutas, saldo, pendientes, cfg, traza, prefijo="Común"):
+def redistribuir(rutas, saldo, pendientes, cfg, traza):
     """Repite la nota 12 mientras exista progreso. Expone cualquier estancamiento."""
     ronda = 0
     while saldo:
@@ -294,7 +284,7 @@ def redistribuir(rutas, saldo, pendientes, cfg, traza, prefijo="Común"):
         ronda += 1
         for ruta in (2, 1):
             saldo = pasar_ruta(ruta, rutas[ruta], saldo, pendientes, cfg,
-                               f"{prefijo} {ronda}", traza)
+                               f"Común {ronda}", traza)
         if saldo == inicio:
             return saldo, "Saldo sin asignar. La última ronda no financió más cupos con las cuotas y prioridades aplicadas"
     return saldo, "Presupuesto agotado"
@@ -306,40 +296,23 @@ def comprobar(condicion, motivo):
         raise ValueError(motivo)
 
 
-def ejecutar(filas, cfg, rechazos=()):
-    """Devuelve estados y movimientos. Los rechazos son pares (institución, ruta)."""
+def ejecutar(filas, cfg):
+    """Devuelve estados y movimientos."""
     oferta = validar(filas, cfg)
     rutas = ordenar(oferta, cfg)
     bolsas = separar(cfg)
     grupo = rutas[1] + rutas[2]
     pendientes = {r["id"]: r["cupos"] for r in grupo}
-    traza = dict(decisiones=[], ocupaciones=[], rondas=[], devoluciones=[])
+    traza = dict(decisiones=[], ocupaciones=[], rondas=[])
     resto = sum(pasar_ruta(k, rutas[k], bolsas[k], pendientes, cfg, "Inicial", traza) for k in (1, 2))
     saldo, cierre = redistribuir(rutas, resto, pendientes, cfg, traza)
-    antes = pendientes.copy()
-    rechazos = set(rechazos)
-    if rechazos:
-        pares = {(r["institucion"], r["ruta"]) for r in grupo if antes[r["id"]] < r["cupos"]}
-        comprobar(rechazos <= pares, "Rechazo sin asignación previa")
-        liberado = 0
-        for r in grupo:
-            if (r["institucion"], r["ruta"]) in rechazos:
-                i = r["id"]
-                cantidad = r["cupos"] - pendientes[i]
-                liberado += cantidad * r["costo"]
-                traza["devoluciones"].append(dict(id=i, cupos=cantidad, liberado=cantidad*r["costo"]))
-                pendientes[i] = r["cupos"]
-        aceptan = {k:[r for r in g if (r["institucion"], k) not in rechazos] for k,g in rutas.items()}
-        nuevo, cierre = redistribuir(aceptan, liberado, pendientes, cfg, traza, "Reasignación")
-        saldo += nuevo
     resultado = []
     for r in grupo:
         i = r["id"]
         total = r["cupos"] - pendientes[i]
         mov = [m for m in traza["decisiones"] if m["id"] == i]
-        dev = sum(m["cupos"] for m in traza["devoluciones"] if m["id"] == i)
         comprobar(0 <= total <= r["cupos"], f"{i}: capacidad")
-        comprobar(sum(m["cupos"] for m in mov)-dev == total, f"{i}: conciliación")
+        comprobar(sum(m["cupos"] for m in mov) == total, f"{i}: conciliación")
         comprobar(all(m["saldo_despues"] >= 0 and (not m["cupos"] or m["cupos"] >= m["minimo_exigido"])
                       for m in mov), f"{i}: saldo o mínimo")
         comprobar(total == 0 or total >= r["minimo"], f"{i}: mínimo de apertura acumulado")
@@ -348,28 +321,28 @@ def ejecutar(filas, cfg, rechazos=()):
             inicial=sum(m["cupos"] for m in mov if m["etapa"]=="Inicial"),
             saldo_r1=sum(m["cupos"] for m in mov if m["etapa"]=="Inicial / saldo R1"),
             comun=sum(m["cupos"] for m in mov if m["etapa"].startswith("Común")),
-            devueltos=dev, adicionales=sum(m["cupos"] for m in mov if m["etapa"].startswith("Reasignación")),
+            devueltos=0, adicionales=0,  # Campos del cuadro de entrega por programa.
             asignados=total, gasto=total*r["costo"]))
     gasto = sum(r["gasto"] for r in resultado)
     comprobar(gasto+saldo == cfg["presupuesto"] and saldo >= 0, "No concilia el presupuesto")
     comprobar(all(x["entrada"] == x["por_ocupacion"]+x["recuperado_r1"]+x["salida"]
                   for x in traza["rondas"]), "No concilia una ronda")
     pendientes_desempate = [r["id"] for r in grupo if r["empate_pendiente"] and
-                             antes[r["id"]] not in (0,) and (r["institucion"],r["ruta"]) not in rechazos]
+                             pendientes[r["id"]] > 0]
     if pendientes_desempate:
         cierre = "REVISAR desempate sin soporte: " + ", ".join(pendientes_desempate)
     return dict(**traza, oferta=oferta, resultados=resultado, saldo=saldo, gasto=gasto,
                 cupos=sum(r["asignados"] for r in resultado), cierre=cierre, bolsa_comun=resto)
 
 
-def exportar(res, cfg, carpeta, datos, rechazos=()):
+def exportar(res, cfg, carpeta, datos):
     """Guarda las tablas de asignación. La fecha queda en ejecucion.json."""
     from datetime import datetime
     instante = datetime.now().astimezone()
-    salida = Path(carpeta) / "actual"
+    salida = Path(carpeta)
     salida.mkdir(parents=True, exist_ok=True)
     meta = dict(fecha=instante.isoformat(), parametros=cfg, semilla=semilla(cfg["cierre"]),
-                rechazos=list(rechazos), sha_entrada=sha256(json.dumps(datos,sort_keys=True,default=str).encode()).hexdigest())
+                sha_entrada=sha256(json.dumps(datos,sort_keys=True,default=str).encode()).hexdigest())
     for nombre, valor in res.items():
         if not isinstance(valor, list):
             meta[nombre] = valor
