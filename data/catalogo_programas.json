@@ -1,0 +1,182 @@
+{
+  "P001": {
+    "cuoc": "3512",
+    "ocupacion": "Técnicos en asistencia y soporte al usuario de tecnología de la información y las comunicaciones",
+    "sede": "117",
+    "institucion": "INCAP",
+    "programa": "5118",
+    "nombre": "TÉCNICO LABORAL EN INSTALACIÓN DE REDES Y MANTENIMIENTO DE COMPUTADORES",
+    "oferta_original": 1
+  },
+  "P002": {
+    "cuoc": "3512",
+    "ocupacion": "Técnicos en asistencia y soporte al usuario de tecnología de la información y las comunicaciones",
+    "sede": "117",
+    "institucion": "INCAP",
+    "programa": "61768",
+    "nombre": "TÉCNICO LABORAL EN INSTALACIÓN DE REDES Y MANTENIMIENTO DE COMPUTADORES",
+    "oferta_original": 1
+  },
+  "P003": {
+    "cuoc": "3512",
+    "ocupacion": "Técnicos en asistencia y soporte al usuario de tecnología de la información y las comunicaciones",
+    "sede": "117",
+    "institucion": "INCAP",
+    "programa": "5125",
+    "nombre": "TÉCNICO LABORAL EN OPERACIÓN DE PROGRAMAS INFORMÁTICOS Y BASES DE DATOS",
+    "oferta_original": 1
+  },
+  "P004": {
+    "cuoc": "3512",
+    "ocupacion": "Técnicos en asistencia y soporte al usuario de tecnología de la información y las comunicaciones",
+    "sede": "117",
+    "institucion": "INCAP",
+    "programa": "62029",
+    "nombre": "TÉCNICO LABORAL EN OPERACIÓN DE PROGRAMAS INFORMÁTICOS Y BASES DE DATOS",
+    "oferta_original": 1
+  },
+  "P005": {
+    "cuoc": "3512",
+    "ocupacion": "Técnicos en asistencia y soporte al usuario de tecnología de la información y las comunicaciones",
+    "sede": "117",
+    "institucion": "INCAP",
+    "programa": "62031",
+    "nombre": "TÉCNICO LABORAL EN OPERACIÓN DE SISTEMAS DE INFORMÁTICOS DE COMPUTACIÓN",
+    "oferta_original": 1
+  },
+  "P006": {
+    "cuoc": "5312",
+    "ocupacion": "Auxiliares de maestros y primera infancia",
+    "sede": "117",
+    "institucion": "INCAP",
+    "programa": "5105",
+    "nombre": "TÉCNICO LABORAL EN ATENCIÓN INTEGRAL A LA PRIMERA INFANCIA",
+    "oferta_original": 1
+  },
+  "P007": {
+    "cuoc": "5312",
+    "ocupacion": "Auxiliares de maestros y primera infancia",
+    "sede": "117",
+    "institucion": "INCAP",
+    "programa": "62025",
+    "nombre": "TÉCNICO LABORAL EN ATENCIÓN INTEGRAL A LA PRIMERA INFANCIA",
+    "oferta_original": 1
+  },
+  "P008": {
+    "cuoc": "3118",
+    "ocupacion": "Delineantes y dibujantes técnicos",
+    "sede": "117",
+    "institucion": "INCAP",
+    "programa": "5112",
+    "nombre": "TÉCNICO LABORAL EN COMUNICACIÓN GRÁFICA Y PUBLICITARIA",
+    "oferta_original": 1
+  },
+  "P009": {
+    "cuoc": "3118",
+    "ocupacion": "Delineantes y dibujantes técnicos",
+    "sede": "117",
+    "institucion": "INCAP",
+    "programa": "61776",
+    "nombre": "TÉCNICO LABORAL EN COMUNICACIÓN GRÁFICA Y PUBLICITARIA",
+    "oferta_original": 1
+  },
+  "P010": {
+    "cuoc": "5120",
+    "ocupacion": "Cocineros",
+    "sede": "117",
+    "institucion": "INCAP",
+    "programa": "36910",
+    "nombre": "TÉCNICO LABORAL EN AUXILIAR DE COCINA NACIONAL E INTERNACIONAL",
+    "oferta_original": 1
+  },
+  "P017": {
+    "cuoc": "5329",
+    "ocupacion": "Trabajadores de los cuidados personales en servicios de salud no clasificados en otros grupos primarios",
+    "sede": "1236",
+    "institucion": "FEE Estudio Empresarial",
+    "programa": "41022",
+    "nombre": "TÉCNICO LABORAL EN AUXILIAR EN SERVICIOS FARMACÉUTICOS",
+    "oferta_original": 5
+  },
+  "P020": {
+    "cuoc": "5329",
+    "ocupacion": "Trabajadores de los cuidados personales en servicios de salud no clasificados en otros grupos primarios",
+    "sede": "975",
+    "institucion": "FEE Estudio Empresarial",
+    "programa": "43510",
+    "nombre": "TÉCNICO LABORAL EN AUXILIAR EN ENFERMERÍA",
+    "oferta_original": 5
+  },
+  "P021": {
+    "cuoc": "5120",
+    "ocupacion": "Cocineros",
+    "sede": "8702",
+    "institucion": "Tec Alianza (CET Colsubsidio)",
+    "programa": "39513",
+    "nombre": "TÉCNICO LABORAL EN COCINA",
+    "oferta_original": 6
+  },
+  "P022": {
+    "cuoc": "5223",
+    "ocupacion": "Vendedores y auxiliares de venta en tiendas, almacenes y afines",
+    "sede": "11474",
+    "institucion": "Universidad de La Sabana",
+    "programa": "64737",
+    "nombre": "TECNICO LABORAL EN AUXILIAR DE VENTAS",
+    "oferta_original": 7
+  },
+  "P023": {
+    "cuoc": "5131",
+    "ocupacion": "Meseros y capitanes de meseros",
+    "sede": "11474",
+    "institucion": "Universidad de La Sabana",
+    "programa": "64738",
+    "nombre": "TECNICO LABORAL EN ALIMENTOS Y BEBIDAS",
+    "oferta_original": 7
+  },
+  "P024": {
+    "cuoc": "5312",
+    "ocupacion": "Auxiliares de maestros y primera infancia",
+    "sede": "11474",
+    "institucion": "Universidad de La Sabana",
+    "programa": "64739",
+    "nombre": "TECNICO LABORAL EN CUIDADO INTEGRAL DE LA PRIMERA INFANCIA",
+    "oferta_original": 7
+  },
+  "P025": {
+    "cuoc": "3512",
+    "ocupacion": "Técnicos en asistencia y soporte al usuario de tecnología de la información y las comunicaciones",
+    "sede": "11474",
+    "institucion": "Universidad de La Sabana",
+    "programa": "64741",
+    "nombre": "TECNICO LABORAL EN MANEJO DE HERRAMIENTAS PARA CODIFICACIÓN DE SOFTWARE",
+    "oferta_original": 7
+  },
+  "P026": {
+    "cuoc": "3512",
+    "ocupacion": "Técnicos en asistencia y soporte al usuario de tecnología de la información y las comunicaciones",
+    "sede": "11474",
+    "institucion": "Universidad de La Sabana",
+    "programa": "64745",
+    "nombre": "TECNICO LABORAL EN ASISTENCIA Y SOPORTE DE TECNOLOGIAS DE LA INFORMACION",
+    "oferta_original": 7
+  },
+  "P027": {
+    "cuoc": "4322",
+    "ocupacion": "Empleados de servicios de apoyo a la producción",
+    "sede": "11474",
+    "institucion": "Universidad de La Sabana",
+    "programa": "069348",
+    "nombre": "TECNICO LABORAL EN AUXILIAR DE PRODUCCION",
+    "oferta_original": 7
+  },
+  "P028": {
+    "cuoc": "8131",
+    "ocupacion": "Operadores de plantas y máquinas de productos químicos",
+    "sede": "11474",
+    "institucion": "Universidad de La Sabana",
+    "programa": "069349",
+    "nombre": "TECNICO LABORAL EN ASISTENCIA DE PRODUCCION DE LA INDUSTRIA QUIMICA",
+    "oferta_original": 7
+  }
+}

@@ -1,0 +1,12 @@
+# Resultados generados al ejecutar (la referencia publicada está en resultados/)
+output/*
+!output/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Sistema
+.DS_Store
+Thumbs.db
